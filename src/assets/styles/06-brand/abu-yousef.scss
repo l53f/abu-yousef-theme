@@ -2213,3 +2213,134 @@ body {
 #main-content > :has(~ .ay-custom-hero) {
   display: none !important;
 }
+
+
+/* ==========================================================================
+   المرحلة ٦ — الرئيسية بأسلوب الغربي
+   --------------------------------------------------------------------------
+   خلفية فاتحة، بنرات تتلاشى في الصفحة بزر "اكتشف المزيد"، عنوان بخط قصير
+   تحته، وزر "عرض الكل" بين خطين. الألوان والخط من هوية أبو يوسف.
+   ========================================================================== */
+:root {
+  --ay-page-bg: #fffcf6;
+}
+
+html, body, #app, .s-page, .s-main, main, .bg-gray-50, .bg-white, .bg-gray-100 {
+  background-color: var(--ay-page-bg) !important;
+}
+
+.ay-custom-section {
+  background-color: transparent !important;
+}
+
+/* ---- البنرات ---- */
+.ay-custom-hero,
+.ay-custom-banner {
+  position: relative;
+}
+
+/* ذوبان أسفل الصورة في خلفية الصفحة */
+.ay-custom-hero::after,
+.ay-custom-banner::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 16%;
+  pointer-events: none;
+  background-image: linear-gradient(to bottom, rgba(255, 252, 246, 0), #fffcf6);
+}
+
+/* زوايا علوية دائرية لبنرات الأقسام */
+.ay-custom-section .ay-custom-banner {
+  overflow: hidden;
+  border-radius: clamp(16px, 3vw, 44px) clamp(16px, 3vw, 44px) 0 0 !important;
+}
+
+/* زر "اكتشف المزيد" تحت اسم القسم المطبوع في الصورة.
+   left هنا موضع داخل الصورة نفسها لا اتجاه صفحة */
+.ay-banner-more {
+  position: absolute;
+  z-index: 1;
+  top: 66%;
+  left: 69%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: clamp(5px, .8vw, 11px) clamp(12px, 2vw, 30px);
+  border-radius: 999px;
+  background: var(--brand-olive);
+  color: #fff;
+  font-size: clamp(11px, 1.25vw, 18px) !important;
+  font-weight: 700;
+  line-height: 1.5 !important;
+  box-shadow: 0 6px 16px rgba(55, 91, 65, .25);
+  transition: background-color .3s ease;
+}
+
+.ay-custom-banner a:hover .ay-banner-more {
+  background: var(--brand-crimson);
+}
+
+/* ---- عناوين الأقسام: خط قصير في المنتصف ---- */
+.ay-custom-section .s-slider-block__title-right {
+  padding: 0 !important;
+}
+
+.ay-custom-section .s-slider-block__title h2 {
+  position: relative;
+  padding: 0 0 16px !important;
+  letter-spacing: 0;
+}
+
+.ay-custom-section .s-slider-block__title h2::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 56px;
+  height: 4px;
+  border-radius: 4px;
+  transform: translateX(-50%);
+  background: var(--brand-olive);
+}
+
+/* ---- "عرض الكل" بين خطين تحت المنتجات ---- */
+.ay-view-all {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.ay-view-all::before,
+.ay-view-all::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(55, 91, 65, .18);
+}
+
+.ay-view-all a {
+  padding: 9px 26px;
+  border: 1.5px solid var(--brand-olive);
+  border-radius: 10px;
+  color: var(--brand-olive);
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color .3s ease, color .3s ease;
+}
+
+.ay-view-all a:hover {
+  background: var(--brand-olive);
+  color: #fff;
+}
+
+/* ---- أيقونات الهيدر المثبّت: كريمية لا حمراء فوق الأخضر ---- */
+#{$home} #mainnav.fixed-pinned .inner i,
+#{$home} #mainnav.fixed-header .inner i,
+#mainnav.fixed-pinned .s-user-menu-trigger-icon,
+#mainnav.fixed-header .s-user-menu-trigger-icon,
+#mainnav .s-user-menu-trigger-icon {
+  color: var(--brand-sand) !important;
+}

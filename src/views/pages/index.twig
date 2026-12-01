@@ -91,6 +91,7 @@
                              width="1920" height="666"
                              loading="lazy">
                     </picture>
+                    {% if cat_url %}<span class="ay-banner-more">اكتشف المزيد</span>{% endif %}
                 {% if cat_url %}</a>{% endif %}
             </div>
 
@@ -105,8 +106,10 @@
                     {% endif %}
                     limit="10"
                     block-title="{{ section.title }}"
-                    {% if cat_url %}display-all-url="{{ cat_url }}"{% endif %}
                 ></salla-products-slider>
+                {% if cat_url %}
+                    <div class="ay-view-all"><a href="{{ cat_url }}">عرض الكل</a></div>
+                {% endif %}
             </div>
 
         </section>
