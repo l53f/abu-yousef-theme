@@ -1500,7 +1500,7 @@ body {
 }
 
 /* إعادة المسافة لما يلي العنصر الأول فقط */
-#{$home} #main-content > * + *,
+#{$home} #main-content > * + *:not(.ay-custom-hero),
 #main-content > .s-block ~ .s-block,
 #main-content > salla-component ~ salla-component,
 #main-content > [component-id] ~ [component-id] {
@@ -2143,8 +2143,10 @@ body,
     height: 100% !important;
   }
 
-  #mainnav.fixed-pinned .ay-nav-menu .main-menu > li,
-  #mainnav.fixed-header .ay-nav-menu .main-menu > li {
+  /* li.root-level = عناصر الكمبيوتر فقط. القائمة تطبع كل قسم مرتين (نسخة
+     للجوال ونسخة للكمبيوتر)، فاستهداف كل li كان يُظهر المخفية ويكرر الأقسام */
+  #mainnav.fixed-pinned .ay-nav-menu .main-menu > li.root-level,
+  #mainnav.fixed-header .ay-nav-menu .main-menu > li.root-level {
     display: flex !important;
     align-items: center !important;
   }
@@ -2199,4 +2201,15 @@ body {
     display: flex !important;
     align-items: center !important;
   }
+}
+
+
+/* ==========================================================================
+   لا شيء فوق البنر الرئيسي
+   --------------------------------------------------------------------------
+   البنر هو أول قسم في الرئيسية. أي عنصر تحقنه سلة قبله داخل #main-content
+   يظهر شريطاً أبيض خلف الهيدر الشفاف، فنخفيه.
+   ========================================================================== */
+#main-content > :has(~ .ay-custom-hero) {
+  display: none !important;
 }
