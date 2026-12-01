@@ -67,6 +67,36 @@ class ProductCard extends HTMLElement {
     return '';
   }
 
+  isArabic() {
+    return (document.documentElement.lang || 'ar').startsWith('ar');
+  }
+
+  getRatingStars() {
+    const stars = Number(this.product?.rating?.stars);
+    if (!stars) {
+      return '';
+    }
+
+    const icons = [1, 2, 3, 4, 5]
+      .map(i => `<i class="sicon-star2${i <= Math.round(stars) ? ' is-on' : ''}"></i>`)
+      .join('');
+
+    return `<div class="s-product-card-rating ay-card-stars" role="img" aria-label="${stars}/5">${icons}</div>`;
+  }
+
+  getDiscountBadge() {
+    const regular = Number(this.product?.regular_price),
+      sale = Number(this.product?.sale_price),
+      percent = regular > sale ? Math.round((regular - sale) / regular * 100) : 0;
+
+    if (!percent) {
+      return '';
+    }
+
+    const value = salla.helpers.number(percent);
+    return `<div class="ay-card-discount">${this.isArabic() ? `خصم ${value}%` : `${value}% off`}</div>`;
+  }
+
   getPriceFormat(price) {
     if (!price || price == 0) {
       return salla.config.get('store.settings.product.show_price_as_dash')?'-':'';
@@ -81,7 +111,8 @@ class ProductCard extends HTMLElement {
       price = `<div class="s-product-card-sale-price">
                 <h4>${this.getPriceFormat(this.product.sale_price)}</h4>
                 <span>${this.getPriceFormat(this.product?.regular_price)}</span>
-              </div>`;
+              </div>
+              ${this.getDiscountBadge()}`;
     }
     else if (this.product.starting_price) {
       price = `<div class="s-product-card-starting-price">
@@ -164,6 +195,85 @@ class ProductCard extends HTMLElement {
     .replace(/>/g, "&gt;");
   }
 
+  getImageActions() {
+    if (this.horizontal || this.fullImage) {
+      return '';
+    }
+
+    const wishlist = `<salla-button
+        shape="icon"
+        fill="outline"
+        color="light"
+        name="product-name-${this.product.id}"
+        aria-label="Add or remove to wishlist"
+        class="s-product-card-wishlist-btn animated ${this.isInWishlist ? 's-product-card-wishlist-added pulse-anime' : 'not-added un-favorited'}"
+        onclick="salla.wishlist.toggle(${this.product.id})"
+        data-id="${this.product.id}">
+        <i class="sicon-heart"></i>
+      </salla-button>`;
+
+    if (this.minimal) {
+      return wishlist;
+    }
+
+    return `<div class="ay-card-actions">
+        <button type="button" class="ay-quick-btn" aria-label="${this.isArabic() ? 'معاينة سريعة' : 'Quick view'}">
+          <i class="sicon-eye"></i>
+        </button>
+        ${wishlist}
+      </div>`;
+  }
+
+  /**
+   * نافذة المعاينة السريعة: صورة المنتج وسعره وزر السلة دون مغادرة الصفحة.
+   */
+  openQuickView() {
+    document.querySelector('.ay-quick-view')?.remove();
+
+    const name = this.escapeHTML(this.product.name),
+      canAdd = !this.hideAddBtn && this.product.type !== 'donating',
+      dialog = document.createElement('dialog');
+
+    dialog.className = 'ay-quick-view';
+    dialog.setAttribute('aria-label', this.product.name);
+    dialog.innerHTML = `
+      <button type="button" class="ay-quick-view__close" aria-label="${this.isArabic() ? 'إغلاق' : 'Close'}">
+        <i class="sicon-cancel"></i>
+      </button>
+      <div class="ay-quick-view__grid">
+        <img src="${this.product?.image?.url || this.product?.thumbnail || this.placeholder || ''}" alt="${name}" />
+        <div class="ay-quick-view__info">
+          <h3>${name}</h3>
+          ${this.product?.subtitle ? `<p>${this.product.subtitle}</p>` : ''}
+          ${this.getRatingStars()}
+          ${this.product?.donation?.can_donate ? '' : this.getProductPrice()}
+          ${canAdd ?
+            `<salla-add-product-button fill="outline" width="wide"
+              product-id="${this.product.id}"
+              product-status="${this.effectiveStatus}"
+              product-type="${this.product.type}">
+              ${this.product.status == 'sale' ? '<i class="text-base sicon-shopping-bag"></i>' : ''}
+              <span>${this.product.add_to_cart_label ? this.product.add_to_cart_label : this.getAddButtonLabel()}</span>
+            </salla-add-product-button>` : ''}
+          <a class="ay-quick-view__more" href="${this.product?.url}">${this.isArabic() ? 'عرض تفاصيل المنتج' : 'View details'}</a>
+        </div>
+      </div>`;
+
+    dialog.addEventListener('click', ({ target }) => {
+      // الضغط على الخلفية المعتمة أو زر الإغلاق
+      if (target === dialog || target.closest('.ay-quick-view__close')) {
+        dialog.close();
+      }
+      // نغلق بعد الإضافة حتى لا تختفي تنبيهات سلة ونوافذها خلف النافذة
+      if (target.closest('salla-add-product-button')) {
+        setTimeout(() => dialog.close());
+      }
+    });
+
+    document.body.appendChild(dialog);
+    dialog.showModal();
+  }
+
   render(){
     this.classList.add('s-product-card-entry'); 
     this.setAttribute('id', this.product.id);
@@ -196,19 +306,7 @@ class ProductCard extends HTMLElement {
             ${!this.fullImage && !this.minimal ? this.getProductBadge() : ''}
           </a>
           ${this.fullImage ? `<a href="${this.product?.url}" aria-label=${this.product.name} class="s-product-card-overlay"></a>`:''}
-          ${!this.horizontal && !this.fullImage ?
-            `<salla-button
-              shape="icon"
-              fill="outline"
-              color="light"
-              name="product-name-${this.product.id}"
-              aria-label="Add or remove to wishlist"
-              class="s-product-card-wishlist-btn animated ${this.isInWishlist ? 's-product-card-wishlist-added pulse-anime' : 'not-added un-favorited'}"
-              onclick="salla.wishlist.toggle(${this.product.id})"
-              data-id="${this.product.id}">
-              <i class="sicon-heart"></i>
-            </salla-button>` : ``
-          }
+          ${this.getImageActions()}
         </div>
         <div class="s-product-card-content">
           ${this.isSpecial && this.product?.quantity ?
@@ -252,13 +350,8 @@ class ProductCard extends HTMLElement {
           </div>`
             : ''}
           <div class="s-product-card-content-sub ${this.isSpecial ? 's-product-card-content-extra-padding' : ''}">
+            ${this.getRatingStars()}
             ${this.product?.donation?.can_donate ? '' : this.getProductPrice()}
-            ${this.product?.rating?.stars ?
-              `<div class="s-product-card-rating">
-                <i class="sicon-star2 before:text-orange-300"></i>
-                <span>${this.product.rating.stars}</span>
-              </div>`
-               : ``}
           </div>
 
           ${this.isSpecial && this.product.discount_ends
@@ -309,6 +402,8 @@ class ProductCard extends HTMLElement {
       if (this.product?.quantity && this.isSpecial) {
         this.initCircleBar();
       }
+
+      this.querySelector('.ay-quick-btn')?.addEventListener('click', () => this.openQuickView());
 
       // Optimistic & Per-card wishlist toggle
       this.querySelectorAll('.s-product-card-wishlist-btn').forEach((btn) => {
